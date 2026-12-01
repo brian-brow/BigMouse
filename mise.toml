@@ -1,0 +1,30 @@
+[tools]
+watchexec = "latest"   # powers `mise run watch`
+
+[tasks.configure]
+description = "Configure the CMake build (skipped if CMake files are unchanged)"
+run = "cmake -B build"
+sources = ["CMakeLists.txt", "*/CMakeLists.txt"]
+outputs = ["build/CMakeCache.txt"]
+
+[tasks.build]
+description = "Build core + tests (+ plugin if enabled)"
+depends = ["configure"]
+run = "cmake --build build"
+
+[tasks.test]
+description = "Build and run the core tests. Extra args go to doctest, e.g. mise run test -tc='*swipe*'"
+depends = ["build"]
+run = "./build/tests/core_tests"
+
+[tasks.watch]
+description = "Rerun tests whenever core/ or tests/ changes"
+run = "watchexec --clear --watch core --watch tests --exts cpp,hpp,txt -- mise run test"
+
+[tasks.plugin]
+description = "Enable and build the Hyprland plugin (M3+)"
+run = ["cmake -B build -DSHAKE_BUILD_PLUGIN=ON", "cmake --build build"]
+
+[tasks.clean]
+description = "Delete the build directory"
+run = "rm -rf build"
