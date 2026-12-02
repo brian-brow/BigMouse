@@ -11,6 +11,7 @@
 
 static SP<CEventLoopTimer> g_pollTimer;
 static bool g_wasShaking = false;
+static bool s_locked = false;
 
 static CHyprSignalListener s_mouseMove;
 static Vector2D s_lastPos;
@@ -38,12 +39,24 @@ static void on_poll(SP<CEventLoopTimer> self, void*) {
 
     const double target = g_detector->target_scale();
     const bool shaking = target > 1.0;
+
+    if (shaking && !s_locked) {
+        Pointer::mgr()->lockSoftwareAll();
+        s_locked = true;
+    }
+
+    if (s_locked && g_animator->settled() && g_animator->value() == 1.0) {
+        Pointer::mgr()->unlockSoftwareAll();
+        s_locked = false;
+        damage_enlarged();
+    }
+
     if (shaking != g_wasShaking) {
         g_wasShaking = shaking;
         damage_enlarged();
     }
 
-    if (!shaking && now - s_lastMoveT > IDLE_AFTER_MS) {
+    if (!shaking && now - s_lastMoveT > IDLE_AFTER_MS && !s_locked) {
         stop_polling();
         return;
     }
@@ -72,5 +85,11 @@ void input_init() {
 
 void input_shutdown() {
     s_mouseMove.reset();
+    if (s_locked) {
+        Pointer::mgr()->unlockSoftwareAll();
+        s_locked = false;
+        damage_enlarged();
+    }
+
     stop_polling();
 }

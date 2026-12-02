@@ -54,15 +54,8 @@ void damage_enlarged() {
 
 static void hkRenderSoftwareCursorsFor(void* thisptr, PHLMONITOR pMonitor, const Time::steady_tp& now, CRegion& damage,
                                        std::optional<Vector2D> overridePos, bool screencopy, bool forceRender) {
-    static bool once = false;
-
     const double ms = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
     const double scale = g_animator->step(ms);
-
-    if (!once) {
-        once = true;
-        HyprlandAPI::addNotification(PHANDLE, "[Cursor Shake] render hook called", CHyprColor{0.2, 0.6, 1.0, 1.0}, 3000);
-    }
 
     if (scale > 1 && !screencopy) {
         drawScaled(pMonitor, now, scale);
@@ -102,12 +95,9 @@ void render_init() {
     if (!s_damageHook || !s_damageHook->hook()) {
         throw std::runtime_error("[Cursor Shake] failed to hook damageIfSoftware");
     }
-
-    Pointer::mgr()->lockSoftwareAll();
 }
 
 void render_shutdown() {
-    Pointer::mgr()->unlockSoftwareAll();
     if (s_renderHook) {
         HyprlandAPI::removeFunctionHook(PHANDLE, s_renderHook);
         s_renderHook = nullptr;
