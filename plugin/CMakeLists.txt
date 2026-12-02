@@ -7,6 +7,7 @@ add_library(shake_cursor SHARED
     src/main.cpp
     src/input.cpp
     src/render.cpp
+    src/config.cpp
 )
 
 # shake_cursor.so, not libshake_cursor.so

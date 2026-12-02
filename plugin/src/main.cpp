@@ -1,5 +1,6 @@
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <stdexcept>
+#include "config.hpp"
 #include "render.hpp"
 #include "shake/animator.hpp"
 #include "shake/config.hpp"
@@ -27,8 +28,10 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     HyprlandAPI::addNotification(PHANDLE, "Loaded : )",
                                     CHyprColor{0.2, 1.0, 0.2, 1.0}, 5000);
 
-    g_detector = std::make_unique<shake::Detector>(shake::Config{});
-    g_animator = std::make_unique<shake::Animator>(shake::Config{});
+    config_init();
+    const auto cfg = config_build();
+    g_detector = std::make_unique<shake::Detector>(cfg);
+    g_animator = std::make_unique<shake::Animator>(cfg);
 
     render_init();
     input_init();
@@ -39,5 +42,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 APICALL EXPORT void PLUGIN_EXIT() {
     input_shutdown();
     render_shutdown();
+    config_shutdown();
+    g_animator.reset();
     g_detector.reset();
 }

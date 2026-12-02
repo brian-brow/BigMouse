@@ -166,12 +166,13 @@ Design: software cursor **only while enlarged**. Hardware path is never touched
 (hypr-dynamic-cursors does the same for shake-to-find: the plane is too small for a magnified cursor).
 
 ```
-on_poll:  target goes > 1 and !s_locked → animator.step(now) [catch clock up], lockSoftwareAll(), s_locked = true
-          always → animator.set_target(detector.target_scale())
+on_poll:  always → animator.set_target(detector.target_scale())   (resets the clock if retargeting from settled)
+          target > 1 && !s_locked → lockSoftwareAll(), s_locked = true
+          s_locked && settled && value == 1 → unlockSoftwareAll(), s_locked = false, damage_enlarged() (erase SW leftover)
+          stop polling only when !shaking && idle && !s_locked
 render hook (runs every rendered frame, HW or SW; the HW early-return is inside the original):
           scale = animator.step(now) → scale > 1 && !screencopy ? draw scaled around hotspot : original
           !settled → damage_enlarged() (keep frames coming)
-          settled && scale == 1 && s_locked → unlockSoftwareAll(), s_locked = false
 damageIfSoftware hook: original, then damage_enlarged() while enlarged (Hyprland calls it before AND after each move)
 damage_enlarged(): box at max(animator.value(), target) → g_pHyprRenderer->damageBox (public)
 ```
@@ -182,17 +183,18 @@ damage_enlarged(): box at max(animator.value(), target) → g_pHyprRenderer->dam
 - [x] Decide private-member access and function lookup: **no `#define private public` needed** (0.56.2 has public getters: `hotspot()`, `cursorSizeLogical()`, `currentCursorImage()`, `getCurrentCursorTexture()`); `findFunctionsByName` + demangled filter (`find_function` helper)
 - [x] Draw at `animator.step(now)` scale, around the **hotspot** so the tip doesn't move
 - [x] Hook `damageIfSoftware` to damage the **enlarged** box (otherwise trails)
-- [ ] Lock on shake start; unlock only when settled back at exactly 1 (invisible switch back to hardware)
-- [ ] `s_locked` guard: exactly one lock, exactly one unlock (Hyprland's lock is a counter shared with others)
-- [ ] Catch the animator's clock up before retargeting after idle (else a large `dt` pops straight to 3×)
+- [x] Lock on shake start; unlock only when settled back at exactly 1. Both live in `on_poll` (not the render hook: unlocking re-renders the HW cursor, so keep it out of a frame); polling continues while locked
+- [x] Damage the 1× box after unlocking: Hyprland 0.56.2 only clears the SW leftover when the cursor *leaves* a monitor (`updateCursorBackend`, c4cfe0e83)
+- [x] `s_locked` guard: exactly one lock, exactly one unlock (Hyprland's lock is a counter shared with others)
+- [x] Stale animator clock (snap instead of slide after a dead stop): `set_target` resets the clock when retargeting from settled, so only the frame clock ever steps
 - [x] `PLUGIN_EXIT`: unhook everything, unlock (currently unconditional; becomes `if (s_locked)`)
 - [x] Test in the **real** session: works (better than nested; nested sometimes stalled while shrinking)
-- [ ] Re-test in the real session once locking is dynamic: the HW↔SW switch itself is still untested (lock is permanent for now)
-- [ ] Remove debug toasts ("render hook called")
+- [x] Re-test in the real session once locking is dynamic: the HW↔SW switch itself is still untested (lock is permanent for now)
+- [x] Remove debug toasts ("render hook called")
 
 ### M5: Polish (later)
 - [ ] Continuous intensity
-- [ ] Config via `hyprland.conf` (`plugin:shake_cursor:*` values)
+- [x] Config via Hyprland's config (`addConfigValueV2`, `plugin:shake_cursor:*`; in Lua: `hl.config({ plugin = { shake_cursor = { ... } } })`). Live reload rebuilds detector + animator; no `reloadConfig()` needed after load
 - [ ] Higher-res cursor image when enlarged (avoid blurry upscaling)
 - [ ] `hyprpm` packaging
 
