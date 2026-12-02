@@ -8,6 +8,8 @@ constexpr double kEps = 0.001;
 Animator::Animator(const Config& cfg) : cfg_(cfg) {}
 
 void Animator::set_target(double scale) {
+    if (scale != target_ && settled())
+        last_t_ms_.reset();
     target_ = scale;
 }
 

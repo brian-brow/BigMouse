@@ -29,6 +29,14 @@ shake::Animator started() {
     return a;
 }
 
+// A fresh animator aimed at `target`, with its clock started at t=0.
+shake::Animator aimed_at(double target) {
+    shake::Animator a{shake::Config{}};
+    a.set_target(target);
+    a.step(0.0);
+    return a;
+}
+
 }  // namespace
 
 TEST_CASE("starts settled at normal size") {
@@ -46,8 +54,7 @@ TEST_CASE("first step only starts the clock") {
 }
 
 TEST_CASE("is not settled while moving") {
-    auto a = started();
-    a.set_target(3.0);
+    auto a = aimed_at(3.0);
     a.step(16.0);
 
     CHECK_FALSE(a.settled());
@@ -111,12 +118,9 @@ TEST_CASE("changing target mid-animation doesn't jump") {
 
 TEST_CASE("result does not depend on frame rate") {
     // Same moment in time, reached through different frame rates.
-    auto at_60 = started();
-    auto at_144 = started();
-    auto at_once = started();
-    at_60.set_target(3.0);
-    at_144.set_target(3.0);
-    at_once.set_target(3.0);
+    auto at_60 = aimed_at(3.0);
+    auto at_144 = aimed_at(3.0);
+    auto at_once = aimed_at(3.0);
 
     const double x60 = run(at_60, 0.0, 120.0, 60.0);
     const double x144 = run(at_144, 0.0, 120.0, 144.0);
@@ -138,11 +142,25 @@ TEST_CASE("value matches the last step without advancing") {
 }
 
 TEST_CASE("a long stall lands on the target instead of exploding") {
-    auto a = started();
-    a.set_target(3.0);
+    auto a = aimed_at(3.0);
 
     const double x = a.step(5000.0);
 
     CHECK(x == 3.0);
     CHECK(a.settled());
+}
+
+TEST_CASE("time spent settled doesn't count once the target changes") {
+    auto a = started();
+    a.set_target(3.0);
+    run(a, 0.0, 1000.0, 60.0);
+    REQUIRE(a.settled());
+
+    a.set_target(1.0);  // no frames for 600ms before this frame
+
+    CHECK(a.step(1600.0) == 3.0);  // only restarts the clock
+
+    const double x = a.step(1616.0);
+    CHECK(x < 3.0);
+    CHECK(x > 2.5);
 }

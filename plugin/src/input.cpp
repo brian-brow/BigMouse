@@ -36,7 +36,8 @@ static void on_poll(SP<CEventLoopTimer> self, void*) {
     g_detector->push(shake::Sample{pos.x, pos.y, now});
     g_animator->set_target(g_detector->target_scale());
 
-    const bool shaking = g_detector->target_scale() > 1.0;
+    const double target = g_detector->target_scale();
+    const bool shaking = target > 1.0;
     if (shaking != g_wasShaking) {
         g_wasShaking = shaking;
         damage_enlarged();
