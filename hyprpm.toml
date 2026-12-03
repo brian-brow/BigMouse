@@ -1,0 +1,12 @@
+[repository]
+name = "BigMouse"
+authors = ["Brian Brown"]
+
+[big-mouse]
+description = "A plugin to make your mouse grow when you shake it."
+authors = ["Brian Brown"]
+output = "build/plugin/big_mouse.so"
+build =  [
+    "cmake -B build -DCMAKE_BUILD_TYPE=Release -DSHAKE_BUILD_PLUGIN=ON -DSHAKE_BUILD_TESTS=OFF",
+    "cmake --build build",
+]

@@ -8,7 +8,7 @@ target_include_directories(shake_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-# Required: this static lib gets linked into shake_cursor.so.
+# Required: this static lib gets linked into big_mouse.so.
 set_target_properties(shake_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_options(shake_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion)

@@ -1,7 +1,7 @@
 #include "config.hpp"
 
 #include <algorithm>
-#include "render.hpp"
+#include "render/render.hpp"
 #include "state.hpp"
 
 #include <hyprland/src/config/values/types/FloatValue.hpp>
@@ -39,14 +39,14 @@ static SP<CIntValue> add_int(const char* name, const char* description, int def,
 void config_init() {
     const shake::Config def{};
 
-    s_windowMs        = add_float("plugin:shake_cursor:window_ms", "How far back the detector looks (ms)", def.window_ms, 50);
-    s_minReversals    = add_int("plugin:shake_cursor:min_reversals", "Direction flips needed to count as a shake", def.min_reversals, 1);
-    s_fullReversals   = add_int("plugin:shake_cursor:full_reversals", "Number of direction flips to max out cursor size", def.full_reversals, 1);
-    s_minSpeed        = add_float("plugin:shake_cursor:min_speed", "Slower movement doesn't count (px/s)", def.min_speed, 0);
-    s_minTravelPx     = add_float("plugin:shake_cursor:min_travel_px", "Ignore jitter smaller than this (px)", def.min_travel_px, 0);
-    s_holdMs          = add_float("plugin:shake_cursor:hold_ms", "Stay big this long after the shake stops (ms)", def.hold_ms, 0);
-    s_maxScale        = add_float("plugin:shake_cursor:max_scale", "How big the cursor gets", def.max_scale, 1);
-    s_springStiffness = add_float("plugin:shake_cursor:spring_stiffness", "Higher = snappier animation", def.spring_stiffness, 1);
+    s_windowMs        = add_float("plugin:big_mouse:window_ms", "How far back the detector looks (ms)", def.window_ms, 50);
+    s_minReversals    = add_int("plugin:big_mouse:min_reversals", "Direction flips needed to count as a shake", def.min_reversals, 1);
+    s_fullReversals   = add_int("plugin:big_mouse:full_reversals", "Number of direction flips to max out cursor size", def.full_reversals, 1);
+    s_minSpeed        = add_float("plugin:big_mouse:min_speed", "Slower movement doesn't count (px/s)", def.min_speed, 0);
+    s_minTravelPx     = add_float("plugin:big_mouse:min_travel_px", "Ignore jitter smaller than this (px)", def.min_travel_px, 0);
+    s_holdMs          = add_float("plugin:big_mouse:hold_ms", "Stay big this long after the shake stops (ms)", def.hold_ms, 0);
+    s_maxScale        = add_float("plugin:big_mouse:max_scale", "How big the cursor gets", def.max_scale, 1);
+    s_springStiffness = add_float("plugin:big_mouse:spring_stiffness", "Higher = snappier animation", def.spring_stiffness, 1);
 
     s_reload = Event::bus()->m_events.config.reloaded.listen([] {
         damage_enlarged();

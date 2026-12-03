@@ -1,5 +1,5 @@
-#include "input.hpp"
-#include "render.hpp"
+#include "input/input.hpp"
+#include "render/render.hpp"
 #include "state.hpp"
 
 #include <chrono>

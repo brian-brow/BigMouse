@@ -1,4 +1,4 @@
-#include "xcursor.hpp"
+#include "render/xcursor.hpp"
 
 #include <cstdlib>
 

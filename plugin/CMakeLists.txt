@@ -4,19 +4,23 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(HYPRLAND REQUIRED IMPORTED_TARGET hyprland)
 pkg_check_modules(XCURSOR REQUIRED IMPORTED_TARGET xcursor)
 
-add_library(shake_cursor SHARED
+add_library(big_mouse SHARED
     src/main.cpp
-    src/input.cpp
-    src/render.cpp
     src/config.cpp
-    src/cursor_image.cpp
-    src/xcursor.cpp
+    src/hooks.cpp
+    src/input/input.cpp
+    src/render/render.cpp
+    src/render/cursor_image.cpp
+    src/render/xcursor.cpp
 )
 
-# shake_cursor.so, not libshake_cursor.so
-set_target_properties(shake_cursor PROPERTIES PREFIX "")
+# Includes are written from src/: "render/render.hpp", "state.hpp", ...
+target_include_directories(big_mouse PRIVATE src)
+
+# big_mouse.so, not libbig_mouse.so
+set_target_properties(big_mouse PROPERTIES PREFIX "")
 
 # Hyprland symbols stay undefined in the .so; they resolve against the running compositor at load time.
-target_link_libraries(shake_cursor PRIVATE shake_core PkgConfig::HYPRLAND PkgConfig::XCURSOR)
+target_link_libraries(big_mouse PRIVATE shake_core PkgConfig::HYPRLAND PkgConfig::XCURSOR)
 # -fno-gnu-unique: without it dlclose() is a no-op, so unload+load keeps running the OLD code.
-target_compile_options(shake_cursor PRIVATE -Wall -Wextra -fno-gnu-unique)
+target_compile_options(big_mouse PRIVATE -Wall -Wextra -fno-gnu-unique)

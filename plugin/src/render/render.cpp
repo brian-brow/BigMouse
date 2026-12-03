@@ -1,5 +1,6 @@
-#include "render.hpp"
-#include "cursor_image.hpp"
+#include "render/render.hpp"
+#include "hooks.hpp"
+#include "render/cursor_image.hpp"
 #include "state.hpp"
 
 #include <hyprutils/math/Region.hpp>
@@ -77,27 +78,19 @@ static void hkDamageIfSoftware(void* thisptr) {
         damage_enlarged();
 }
 
-void* find_function(const std::string& search, const std::string& demangled) {
-    for (const auto& m : HyprlandAPI::findFunctionsByName(PHANDLE, search)) {
-        if (m.demangled.contains(demangled))
-            return m.address;
-    }
-    throw std::runtime_error("[Cursor Shake] " + search + " not found");
-}
-
 void render_init() {
     s_renderHook = HyprlandAPI::createFunctionHook(
         PHANDLE, find_function("renderSoftwareCursorsFor", "CPointerManager::renderSoftwareCursorsFor"),
         (void*)&hkRenderSoftwareCursorsFor);
     if (!s_renderHook || !s_renderHook->hook()) {
-        throw std::runtime_error("[Cursor Shake] failed to hook renderSoftwareCursorsFor");
+        throw std::runtime_error("[Big Mouse] failed to hook renderSoftwareCursorsFor");
     }
 
     s_damageHook = HyprlandAPI::createFunctionHook(
         PHANDLE, find_function("damageIfSoftware", "CPointerManager::damageIfSoftware"),
         (void*)&hkDamageIfSoftware);
     if (!s_damageHook || !s_damageHook->hook()) {
-        throw std::runtime_error("[Cursor Shake] failed to hook damageIfSoftware");
+        throw std::runtime_error("[Big Mouse] failed to hook damageIfSoftware");
     }
 }
 

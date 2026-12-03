@@ -1,4 +1,4 @@
-# shake-cursor — Plan
+# big-mouse — Plan
 
 A Hyprland plugin (C++23) that enlarges the cursor when you shake the mouse, like macOS "shake to locate".
 
@@ -20,7 +20,7 @@ Goal: get it **working** first, then refine how it feels.
 ## Layout
 
 ```
-shake-cursor/
+big-mouse/
 ├── CMakeLists.txt              # C++23, compile_commands, options SHAKE_BUILD_TESTS (ON) / SHAKE_BUILD_PLUGIN (OFF until M3)
 ├── core/                       # pure C++, std only, NO Hyprland
 │   ├── CMakeLists.txt          # static lib shake_core, POSITION_INDEPENDENT_CODE ON
@@ -38,7 +38,7 @@ shake-cursor/
 │   ├── detector_test.cpp
 │   └── animator_test.cpp
 └── plugin/                     # ONLY place that includes Hyprland headers
-    ├── CMakeLists.txt          # shake_cursor.so, links shake_core + pkg-config hyprland
+    ├── CMakeLists.txt          # big_mouse.so, links shake_core + pkg-config hyprland
     └── src/
         ├── main.cpp            # PLUGIN_API_VERSION / PLUGIN_INIT / PLUGIN_EXIT
         ├── state.hpp           # single global struct: detector, animator, hook handles
@@ -194,7 +194,7 @@ damage_enlarged(): box at max(animator.value(), target) → g_pHyprRenderer->dam
 
 ### M5: Polish (later)
 - [ ] Continuous intensity
-- [x] Config via Hyprland's config (`addConfigValueV2`, `plugin:shake_cursor:*`; in Lua: `hl.config({ plugin = { shake_cursor = { ... } } })`). Live reload rebuilds detector + animator; no `reloadConfig()` needed after load
+- [x] Config via Hyprland's config (`addConfigValueV2`, `plugin:big_mouse:*`; in Lua: `hl.config({ plugin = { big_mouse = { ... } } })`). Live reload rebuilds detector + animator; no `reloadConfig()` needed after load
 - [ ] Higher-res cursor image when enlarged (avoid blurry upscaling)
 - [ ] `hyprpm` packaging
 

@@ -1,7 +1,7 @@
-#include "cursor_image.hpp"
-#include "render.hpp"
+#include "render/cursor_image.hpp"
+#include "hooks.hpp"
+#include "render/xcursor.hpp"
 #include "state.hpp"
-#include "xcursor.hpp"
 
 #include <format>
 #include <pointer/PointerManager.hpp>
@@ -55,7 +55,7 @@ void cursor_image_init() {
         PHANDLE, find_function("setCursorFromName", "CCursorManager::setCursorFromName"),
         (void*)&hkSetCursorFromName);
     if (!s_cursorHook || !s_cursorHook->hook()) {
-        throw std::runtime_error("[Cursor Shake] failed to hook setCursorFromName");
+        throw std::runtime_error("[Big Mouse] failed to hook setCursorFromName");
     }
 }
 
