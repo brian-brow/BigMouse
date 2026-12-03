@@ -28,3 +28,11 @@ run = ["cmake -B build -DSHAKE_BUILD_PLUGIN=ON", "cmake --build build"]
 [tasks.clean]
 description = "Delete the build directory"
 run = "rm -rf build"
+
+[tasks.load]
+description = "Load the plugin"
+run = "hyprctl -i 0 plugin load /home/brian/Projects/cursor-shake/build/plugin/shake_cursor.so"
+
+[tasks.unload]
+description = "Unload the plugin"
+run = "hyprctl -i 0 plugin unload /home/brian/Projects/cursor-shake/build/plugin/shake_cursor.so"

@@ -1,16 +1,20 @@
 #include "config.hpp"
+
+#include <algorithm>
 #include "render.hpp"
 #include "state.hpp"
 
 #include <hyprland/src/config/values/types/FloatValue.hpp>
 #include <hyprland/src/config/values/types/IntValue.hpp>
 #include <hyprland/src/event/EventBus.hpp>
+#include <plugins/PluginAPI.hpp>
 
 using Config::Values::CFloatValue;
 using Config::Values::CIntValue;
 
 static SP<CFloatValue> s_windowMs;
 static SP<CIntValue>   s_minReversals;
+static SP<CIntValue>   s_fullReversals;
 static SP<CFloatValue> s_minSpeed;
 static SP<CFloatValue> s_minTravelPx;
 static SP<CFloatValue> s_holdMs;
@@ -37,6 +41,7 @@ void config_init() {
 
     s_windowMs        = add_float("plugin:shake_cursor:window_ms", "How far back the detector looks (ms)", def.window_ms, 50);
     s_minReversals    = add_int("plugin:shake_cursor:min_reversals", "Direction flips needed to count as a shake", def.min_reversals, 1);
+    s_fullReversals   = add_int("plugin:shake_cursor:full_reversals", "Number of direction flips to max out cursor size", def.full_reversals, 1);
     s_minSpeed        = add_float("plugin:shake_cursor:min_speed", "Slower movement doesn't count (px/s)", def.min_speed, 0);
     s_minTravelPx     = add_float("plugin:shake_cursor:min_travel_px", "Ignore jitter smaller than this (px)", def.min_travel_px, 0);
     s_holdMs          = add_float("plugin:shake_cursor:hold_ms", "Stay big this long after the shake stops (ms)", def.hold_ms, 0);
@@ -49,6 +54,8 @@ void config_init() {
         g_detector     = std::make_unique<shake::Detector>(cfg);
         g_animator     = std::make_unique<shake::Animator>(cfg);
     });
+
+    HyprlandAPI::reloadConfig();
 }
 
 void config_shutdown() {
@@ -56,9 +63,12 @@ void config_shutdown() {
 }
 
 shake::Config config_build() {
+    const int minReversals = static_cast<int>(s_minReversals->value());
+
     return shake::Config{
         .window_ms        = s_windowMs->value(),
-        .min_reversals    = static_cast<int>(s_minReversals->value()),
+        .min_reversals    = minReversals,
+        .full_reversals   = std::max(static_cast<int>(s_fullReversals->value()), minReversals),
         .min_speed        = s_minSpeed->value(),
         .min_travel_px    = s_minTravelPx->value(),
         .hold_ms          = s_holdMs->value(),

@@ -10,7 +10,7 @@
 #include <hyprland/src/event/EventBus.hpp>
 
 static SP<CEventLoopTimer> g_pollTimer;
-static bool g_wasShaking = false;
+static double s_lastTarget = 1.0;
 static bool s_locked = false;
 
 static CHyprSignalListener s_mouseMove;
@@ -35,9 +35,10 @@ static void on_poll(SP<CEventLoopTimer> self, void*) {
     }
 
     g_detector->push(shake::Sample{pos.x, pos.y, now});
-    g_animator->set_target(g_detector->target_scale());
 
     const double target = g_detector->target_scale();
+
+    g_animator->set_target(target);
     const bool shaking = target > 1.0;
 
     if (shaking && !s_locked) {
@@ -51,8 +52,8 @@ static void on_poll(SP<CEventLoopTimer> self, void*) {
         damage_enlarged();
     }
 
-    if (shaking != g_wasShaking) {
-        g_wasShaking = shaking;
+    if (target != s_lastTarget) {
+        s_lastTarget = target;
         damage_enlarged();
     }
 

@@ -1,6 +1,7 @@
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <stdexcept>
 #include "config.hpp"
+#include "cursor_image.hpp"
 #include "render.hpp"
 #include "shake/animator.hpp"
 #include "shake/config.hpp"
@@ -35,6 +36,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
     render_init();
     input_init();
+    cursor_image_init();
 
     return{"Cursor Shake", "It shakes the cursor.", "Brian Brown", "1.0"};
 }
@@ -42,6 +44,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 APICALL EXPORT void PLUGIN_EXIT() {
     input_shutdown();
     render_shutdown();
+    cursor_image_shutdown();
     config_shutdown();
     g_animator.reset();
     g_detector.reset();

@@ -21,8 +21,9 @@ double after(const Samples& s, double hz = kHz) {
   return s.back().t_ms + 1000.0 / hz;
 }
 
-bool is_shaking(const shake::Detector& d, const shake::Config& cfg) {
-  return d.target_scale() == doctest::Approx(cfg.max_scale);
+// Detected at all: any size above normal (how big depends on the intensity).
+bool is_shaking(const shake::Detector& d, const shake::Config&) {
+  return d.target_scale() > 1.0;
 }
 
 bool is_normal(const shake::Detector& d) {
@@ -35,6 +36,11 @@ bool is_normal(const shake::Detector& d) {
 //   150px between reversals (> min_travel_px 30)
 Samples good_shake(double hz = kHz, double start_t_ms = 0.0) {
   return synth::shake(500, 500, 6, 150, 200, hz, start_t_ms);
+}
+
+// Twice as fast (50ms strokes = 3000 px/s): ~10 reversals fit in the 500ms window (>= full_reversals 8).
+Samples hard_shake(double hz = kHz, double start_t_ms = 0.0) {
+  return synth::shake(500, 500, 14, 150, 100, hz, start_t_ms);
 }
 
 }  // namespace
@@ -107,6 +113,7 @@ TEST_CASE("cursor stays big during hold time, then returns to normal") {
   const Samples shake = good_shake();
   feed(d, shake);
   REQUIRE(is_shaking(d, cfg));
+  const double peak = d.target_scale();
 
   // The last reversal in good_shake() is at t=600ms (6 reversals * 100ms strokes).
   const double last_reversal_t = 600.0;
@@ -114,7 +121,7 @@ TEST_CASE("cursor stays big during hold time, then returns to normal") {
   SUBCASE("still big shortly after stopping") {
     const double until = last_reversal_t + cfg.hold_ms / 2;
     feed(d, synth::still(500, 500, until - after(shake), kHz, after(shake)));
-    CHECK(is_shaking(d, cfg));
+    CHECK(d.target_scale() == doctest::Approx(peak));
   }
 
   SUBCASE("back to normal after hold time") {
@@ -174,4 +181,69 @@ TEST_CASE("stale samples from before a long gap are ignored") {
 
     CHECK(is_normal(d));
   }
+}
+
+TEST_CASE("a harder shake grows the cursor more") {
+  shake::Config cfg;
+  shake::Detector gentle{cfg};
+  shake::Detector hard{cfg};
+
+  feed(gentle, good_shake());
+  feed(hard, hard_shake());
+
+  REQUIRE(is_shaking(gentle, cfg));
+  CHECK(hard.target_scale() > gentle.target_scale());
+}
+
+TEST_CASE("a hard enough shake reaches exactly max_scale") {
+  shake::Config cfg;
+  shake::Detector d{cfg};
+
+  feed(d, hard_shake());
+
+  CHECK(d.target_scale() == doctest::Approx(cfg.max_scale));
+}
+
+TEST_CASE("size only grows during a shake (no pulsing as reversals leave the window)") {
+  shake::Config cfg;
+  shake::Detector d{cfg};
+
+  double prev = 1.0;
+  for (const auto& s : hard_shake()) {
+    d.push(s);
+    CHECK(d.target_scale() >= prev);
+    prev = d.target_scale();
+  }
+}
+
+TEST_CASE("each shake starts small again after the previous one ends") {
+  shake::Config cfg;
+  shake::Detector d{cfg};
+
+  const Samples first = hard_shake();
+  feed(d, first);
+  REQUIRE(d.target_scale() == doctest::Approx(cfg.max_scale));
+
+  const Samples rest = synth::still(500, 500, 2000, kHz, after(first));
+  feed(d, rest);
+  REQUIRE(is_normal(d));
+
+  shake::Detector fresh{cfg};
+  feed(fresh, good_shake());
+  feed(d, good_shake(kHz, after(rest)));
+
+  CHECK(d.target_scale() == doctest::Approx(fresh.target_scale()));
+}
+
+TEST_CASE("a new detector doesn't inherit another detector's shake") {
+  // The plugin builds a new Detector on every config reload.
+  shake::Config cfg;
+  shake::Detector old_one{cfg};
+  feed(old_one, hard_shake());
+  REQUIRE(old_one.target_scale() == doctest::Approx(cfg.max_scale));
+
+  shake::Detector new_one{cfg};
+  feed(new_one, good_shake());
+
+  CHECK(new_one.target_scale() < cfg.max_scale);
 }

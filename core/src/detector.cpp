@@ -15,12 +15,15 @@ void Detector::push(Sample s) {
 
     int rx = count_reversals(false, tx);
     int ry = count_reversals(true, ty);
+    int max_r = std::max(rx, ry);
+    peak_ = std::max(max_r, peak_);
 
-    if (std::max(rx, ry) >= cfg_.min_reversals) {
-        intensity_ = 1;
+    if (max_r >= cfg_.min_reversals) {
+        intensity_ = std::clamp(static_cast<double>(peak_ - cfg_.min_reversals + 1) / (cfg_.full_reversals - cfg_.min_reversals + 1), 0.0, 1.0);
         last_shake_t_ = (rx >= ry) ? tx : ty;
     } else if (s.t_ms - last_shake_t_ > cfg_.hold_ms) {
         intensity_ = 0;
+        peak_ = 0;
     }
 }
 

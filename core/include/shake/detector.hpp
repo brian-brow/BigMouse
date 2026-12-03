@@ -17,6 +17,7 @@ private:
     std::deque<Sample> window_;
     double intensity_ = 0.0;
     double last_shake_t_ = 0.0;
+    int peak_ = 0;
 
     int count_reversals(bool vertical, double& last_reversal_t) const;
 

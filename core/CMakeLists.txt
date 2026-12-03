@@ -12,3 +12,5 @@ target_include_directories(shake_core PUBLIC
 set_target_properties(shake_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_options(shake_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+# Linked into the plugin .so: unique symbols would make it impossible to unload (see plugin/CMakeLists.txt).
+target_compile_options(shake_core PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fno-gnu-unique>)

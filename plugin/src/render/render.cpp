@@ -1,4 +1,5 @@
 #include "render.hpp"
+#include "cursor_image.hpp"
 #include "state.hpp"
 
 #include <hyprutils/math/Region.hpp>
@@ -22,7 +23,10 @@ static CFunctionHook* s_damageHook = nullptr;
 static void drawScaled(PHLMONITOR pMonitor, const Time::steady_tp& now, double scale) {
     const auto& mgr = Pointer::mgr();
 
-    auto texture = mgr->getCurrentCursorTexture();
+    auto texture = big_cursor_texture();
+    if (!texture)
+        texture = mgr->getCurrentCursorTexture();
+
     if (!texture)
         return;
 
@@ -73,7 +77,7 @@ static void hkDamageIfSoftware(void* thisptr) {
         damage_enlarged();
 }
 
-static void* find_function(const std::string& search, const std::string& demangled) {
+void* find_function(const std::string& search, const std::string& demangled) {
     for (const auto& m : HyprlandAPI::findFunctionsByName(PHANDLE, search)) {
         if (m.demangled.contains(demangled))
             return m.address;
