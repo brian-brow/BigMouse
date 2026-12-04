@@ -2,7 +2,7 @@
 
 BigMouse is a Hyprland plugin to allow your cursor to grow when shaken.
 
-Built against Hyprland 0.56.2
+Built against Hyprland v0.57.2
 
 ## Installation
 

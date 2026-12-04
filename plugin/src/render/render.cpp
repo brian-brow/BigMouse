@@ -15,13 +15,13 @@
 #include <stdexcept>
 #include <algorithm>
 
-using origRenderSoftwareCursorsFor = void (*)(void*, PHLMONITOR, const Time::steady_tp&, CRegion&, std::optional<Vector2D>, bool, bool);
+using origRenderSoftwareCursorsFor = void (*)(void*, Render::CRenderContext&, PHLMONITOR, const Time::steady_tp&, CRegion&, std::optional<Vector2D>, bool, bool);
 using origDamageIfSoftware = void (*)(void*);
 
 static CFunctionHook* s_renderHook = nullptr;
 static CFunctionHook* s_damageHook = nullptr;
 
-static void drawScaled(PHLMONITOR pMonitor, const Time::steady_tp& now, double scale) {
+static void drawScaled(Render::CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, double scale) {
     const auto& mgr = Pointer::mgr();
 
     auto texture = big_cursor_texture();
@@ -43,9 +43,9 @@ static void drawScaled(PHLMONITOR pMonitor, const Time::steady_tp& now, double s
     data.tex = texture;
     data.box = box;
 
-    g_pHyprRenderer->m_renderPass.add(makeUnique<CTexPassElement>(std::move(data)));
+    g_pHyprRenderer->addPassElement(ctx, makeUnique<CTexPassElement>(std::move(data)));
 
-    if (auto surface = mgr->currentCursorImage().surface)
+    if (auto surface = mgr->currentCursorImage().surface; surface && !ctx.m_blockSurfaceFeedback)
         surface->resource()->frame(now);
 }
 
@@ -57,15 +57,15 @@ void damage_enlarged() {
     g_pHyprRenderer->damageBox(box.expand(4));
 }
 
-static void hkRenderSoftwareCursorsFor(void* thisptr, PHLMONITOR pMonitor, const Time::steady_tp& now, CRegion& damage,
+static void hkRenderSoftwareCursorsFor(void* thisptr, Render::CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, CRegion& damage,
                                        std::optional<Vector2D> overridePos, bool screencopy, bool forceRender) {
     const double ms = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
     const double scale = g_animator->step(ms);
 
     if (scale > 1 && !screencopy) {
-        drawScaled(pMonitor, now, scale);
+        drawScaled(ctx, pMonitor, now, scale);
     } else {
-        (*(origRenderSoftwareCursorsFor)s_renderHook->m_original)(thisptr, pMonitor, now, damage, overridePos, screencopy, forceRender);
+        (*(origRenderSoftwareCursorsFor)s_renderHook->m_original)(thisptr, ctx, pMonitor, now, damage, overridePos, screencopy, forceRender);
     }
 
     if (!g_animator->settled())

@@ -1,6 +1,9 @@
 [repository]
 name = "BigMouse"
 authors = ["Brian Brown"]
+commit_pins = [
+    ["efb50993780079460b0cbed1363e2166a2de1d9f", "f7fa1fdd3b9ba2cdce945ee1be97ce8027eccd8d"], # 0.56.2
+]
 
 [big-mouse]
 description = "A plugin to make your mouse grow when you shake it."

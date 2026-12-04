@@ -31,8 +31,8 @@ run = "rm -rf build"
 
 [tasks.load]
 description = "Load the plugin"
-run = "hyprctl -i 0 plugin load /home/brian/Projects/cursor-shake/build/plugin/big_mouse.so"
+run = "hyprctl -i 0 plugin load {{config_root}}/build/plugin/big_mouse.so"
 
 [tasks.unload]
 description = "Unload the plugin"
-run = "hyprctl -i 0 plugin unload /home/brian/Projects/cursor-shake/build/plugin/big_mouse.so"
+run = "hyprctl -i 0 plugin unload {{config_root}}/build/plugin/big_mouse.so"
